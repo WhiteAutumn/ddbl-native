@@ -76,6 +76,7 @@ dependencies {
 	}
 
 	exerciseImplementation("aws.sdk.kotlin:dynamodb:1.4.81")
+	exerciseImplementation("aws.sdk.kotlin:dynamodbstreams:1.4.81")
 	exerciseRuntimeOnly("org.slf4j:slf4j-nop:2.0.17")
 }
 
