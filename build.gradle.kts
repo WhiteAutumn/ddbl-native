@@ -100,6 +100,7 @@ graalvmNative {
 
 tasks.register("generateReflectConfig") {
 	dependsOn("classes", "exerciseClasses")
+	inputs.files(sourceSets["exercise"].output)
 
 	val outFile = layout.buildDirectory.file("native/config/reflect-config.json")
 	outputs.file(outFile)
