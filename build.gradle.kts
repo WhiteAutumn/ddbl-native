@@ -181,21 +181,17 @@ tasks.register("generateReflectConfig") {
 
 			val port = ServerSocket(0).use { it.localPort }
 
-			val runtimeClassPath = main.runtimeClasspath
+			val runtimeClassPath = (main.runtimeClasspath + exercise.output)
 				.joinToString(File.pathSeparator) { it.absolutePath }
 
 			val serverProcessLog = layout.buildDirectory.file("tmp/dynamodb-local.log").get().asFile
 			serverProcessLog.parentFile.mkdirs()
 
-			val agentArgs = listOf(
-				"config-output-dir=$agentResultDir",
-				"config-write-period-secs=1"
-			).joinToString(",")
-
 			val serverProcess = ProcessBuilder(
 				"java",
-				"-agentlib:native-image-agent=$agentArgs",
+				"-agentlib:native-image-agent=config-output-dir=$agentResultDir",
 				"-cp", runtimeClassPath,
+				"dev.autumn.ddblnative.ServerLauncherKt",
 				mainClassName,
 				"-inMemory", "-sharedDb", "-port", port.toString()
 			)
@@ -210,21 +206,22 @@ tasks.register("generateReflectConfig") {
 				exitProcess(1)
 			}
 
-			project.javaexec {
-				classpath = exercise.runtimeClasspath
-				mainClass.set("dev.autumn.ddblnative.ExerciseKt")
-				args("http://127.0.0.1:$port")
+			try {
+				project.javaexec {
+					classpath = exercise.runtimeClasspath
+					mainClass.set("dev.autumn.ddblnative.ExerciseKt")
+					args("http://127.0.0.1:$port")
+				}
+			}
+			finally {
+				serverProcess.outputStream.close()
+				serverProcess.waitFor()
 			}
 
-			Thread.sleep(2000)
-
-			if (!serverProcess.isAlive) {
+			if (serverProcess.exitValue() != 0) {
 				println("DynamoDB Local server process exited unexpectedly! DynamoDB Local logs:\n${serverProcessLog.readText()}")
 				exitProcess(1)
 			}
-
-			serverProcess.destroy()
-			serverProcess.waitFor()
 
 			val agentResultFile = File("$agentResultDir/reflect-config.json")
 			if (!agentResultFile.exists()) {
