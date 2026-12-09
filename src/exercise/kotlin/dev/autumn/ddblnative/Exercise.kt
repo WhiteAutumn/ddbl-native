@@ -3,6 +3,7 @@ package dev.autumn.ddblnative
 import aws.sdk.kotlin.runtime.auth.credentials.StaticCredentialsProvider
 import aws.sdk.kotlin.services.dynamodb.DynamoDbClient
 import aws.sdk.kotlin.services.dynamodb.createTable
+import aws.sdk.kotlin.services.dynamodb.deleteItem
 import aws.sdk.kotlin.services.dynamodb.describeTable
 import aws.sdk.kotlin.services.dynamodb.getItem
 import aws.sdk.kotlin.services.dynamodb.model.AttributeDefinition
@@ -79,6 +80,13 @@ suspend fun main(args: Array<String>) {
 	}
 
 	dynamo.getItem {
+		tableName = "test-table"
+		key = mapOf(
+			"id" to AttributeValue.S("1")
+		)
+	}
+
+	dynamo.deleteItem {
 		tableName = "test-table"
 		key = mapOf(
 			"id" to AttributeValue.S("1")
