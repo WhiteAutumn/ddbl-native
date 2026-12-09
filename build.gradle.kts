@@ -20,7 +20,7 @@ buildscript {
 
 
 group = "dev.autumn"
-version = "0.0.6"
+version = "0.0.7"
 
 val dynamoDbVersion = "2.6.0"
 
