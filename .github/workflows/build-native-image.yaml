@@ -44,31 +44,38 @@ jobs:
           #  arch: aarch64
 
           - id: macos-x64
-            os: macos-13
+            os: macos-26-intel
             arch: x64
           - id: macos-arm64
-            os: macos-14
+            os: macos-26
             arch: aarch64
 
     name: Build ${{ matrix.id }}
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up GraalVM
         uses: graalvm/setup-graalvm@v1
         with:
           java-version: ${{ github.event.inputs.java_version }}
 
-      - name: Build
-        uses: gradle/gradle-build-action@v2
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
         with:
-          generate-job-summary: false
-          arguments: nativeCompile -Pmain=${{ github.event.inputs.main_class }} -PmachineArch=${{ github.event.inputs.machine_arch }} -PloggingEnabled=${{ github.event.inputs.logging_enabled }}
+          add-job-summary: never
+
+      - name: Build
+        shell: bash
+        env:
+          ORG_GRADLE_PROJECT_main: ${{ github.event.inputs.main_class }}
+          ORG_GRADLE_PROJECT_machineArch: ${{ github.event.inputs.machine_arch }}
+          ORG_GRADLE_PROJECT_loggingEnabled: ${{ github.event.inputs.logging_enabled }}
+        run: ./gradlew nativeCompile
 
       - name: Publish artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.id }}
           path: |
